@@ -1,0 +1,22 @@
+name: lumaleaf_shell
+description: Window shell - title buttons, tabs, toolbar, status bar and sidebar frame
+version: 0.1.0
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lumaleaf_design:
+    git:
+      url: https://github.com/LumaLeaf/lumaleaf-design.git
+      ref: main
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
