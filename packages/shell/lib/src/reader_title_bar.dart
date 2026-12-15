@@ -11,6 +11,7 @@ class ReaderTitleBar extends StatelessWidget {
     this.home = false,
     this.onSelect,
     this.onClose,
+    this.onTabContextMenu,
     this.onOpen,
     this.onHome,
     this.onSettings,
@@ -29,6 +30,10 @@ class ReaderTitleBar extends StatelessWidget {
   final int active;
   final bool home, maximized;
   final ValueChanged<int>? onSelect, onClose;
+  /// Called on a secondary click on a tab. The index is the clicked tab, which
+  /// may differ from [active]; implementations should not assume the click
+  /// activated it. The position is in global coordinates for anchoring a menu.
+  final void Function(int index, Offset globalPosition)? onTabContextMenu;
   final VoidCallback? onOpen,
       onHome,
       onSettings,
@@ -100,6 +105,7 @@ class ReaderTitleBar extends StatelessWidget {
                       c: c,
                       onSelect: onSelect,
                       onClose: onClose,
+                      onTabContextMenu: onTabContextMenu,
                       onAdd: onOpen,
                     ),
                   ),
@@ -188,6 +194,7 @@ class ReaderTabStrip extends StatelessWidget {
     required this.c,
     this.onSelect,
     this.onClose,
+    this.onTabContextMenu,
     this.onAdd,
   });
 
@@ -196,6 +203,7 @@ class ReaderTabStrip extends StatelessWidget {
   final int active;
   final InkColors c;
   final ValueChanged<int>? onSelect, onClose;
+  final void Function(int index, Offset globalPosition)? onTabContextMenu;
   final VoidCallback? onAdd;
 
   @override
@@ -318,6 +326,9 @@ class ReaderTabStrip extends StatelessWidget {
         shape: const RoundedRectangleBorder(borderRadius: radius),
         child: GestureDetector(
           onTertiaryTapUp: onClose == null ? null : (_) => onClose!(i),
+          onSecondaryTapDown: onTabContextMenu == null
+              ? null
+              : (details) => onTabContextMenu!(i, details.globalPosition),
           child: Semantics(
             selected: selected,
             child: InkWell(

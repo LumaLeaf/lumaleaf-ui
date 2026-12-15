@@ -276,6 +276,44 @@ void main() {
     expect(selected, 1);
   });
 
+  testWidgets('右键报告目标标签与位置，不切换或关闭标签', (tester) async {
+    var selected = -1;
+    final closed = <int>[];
+    final contextTabs = <int>[];
+    final positions = <Offset>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReaderTitleBar(
+            c: c,
+            titles: const ['a.pdf', 'b.pdf'],
+            paths: const [r'C:\Docs\a.pdf', r'C:\Docs\b.pdf'],
+            active: 0,
+            onClose: closed.add,
+            onSelect: (value) => selected = value,
+            onTabContextMenu: (index, position) {
+              contextTabs.add(index);
+              positions.add(position);
+            },
+          ),
+        ),
+      ),
+    );
+    final tab = find.byTooltip(r'C:\Docs\b.pdf');
+    final center = tester.getCenter(tab);
+    final pointer = await tester.startGesture(
+      center,
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(contextTabs, [1]);
+    expect(positions.single, center);
+    expect(closed, isEmpty);
+    expect(selected, -1);
+  });
+
   testWidgets('从预设或输入百分比设置缩放，拒绝超出范围的值', (tester) async {
     final changes = <int>[];
     await tester.pumpWidget(
